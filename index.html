@@ -1,29 +1,39 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>STELLA SORA ILLUSTRATION VIEWER</title>
-<style>:root{--bg:#fff;--fg:#27232f;--ac:#8d78c9;--soft:#f2eefb}.dark{--bg:#17151d;--fg:#eeeaf6;--soft:#282334}
-body{margin:0 auto;max-width:1200px;padding:16px;background:var(--bg);color:var(--fg);font-family:"Zen Kaku Gothic New",sans-serif}
-h1{font-size:1.2rem;border-bottom:3px solid var(--ac);padding-bottom:8px}button,select,input{font:inherit;color:inherit;background:var(--soft);border:0;border-radius:8px;padding:8px 12px}
-nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-
-.on{outline:2px solid var(--ac)}#g{columns:4 220px;gap:14px}figure{break-inside:avoid;margin:0 0 14px}figure img{width:100%;border-radius:10px}figcaption{font-size:.8rem;display:flex;gap:8px;justify-content:space-between}option{background:var(--bg);color:var(--fg)}select{max-width:100%}</style>
+<style>:root{--bg:#fff;--fg:#27232f;--mut:#716a82;--ac:#8d78c9;--soft:#f2eefb;--card:#fff;--line:#e6def7;--star:#e0679a;color-scheme:light}
+.dark{--bg:#0f0d1f;--fg:#ece8fa;--mut:#9d95bd;--ac:#b7a5f5;--soft:#1d1a3a;--card:#171433;--line:#312c63;--star:#f4dca4;color-scheme:dark}
+html{background:var(--bg)}.dark{background:radial-gradient(900px 500px at 85% -5%,#5b3fd355,transparent 65%),radial-gradient(700px 500px at -5% 35%,#3a35a844,transparent 65%),var(--bg)}
+.dark body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(1px 1px at 20px 30px,#fffa,transparent),radial-gradient(1px 1px at 90px 140px,#fff8,transparent),radial-gradient(1.5px 1.5px at 160px 60px,#f4dca4cc,transparent),radial-gradient(1px 1px at 240px 200px,#fff7,transparent),radial-gradient(1px 1px at 320px 90px,#fffa,transparent),radial-gradient(1.5px 1.5px at 360px 250px,#d9ccffcc,transparent);background-size:400px 300px}
+body{margin:0 auto;max-width:1200px;padding:16px;color:var(--fg);font-family:"Zen Kaku Gothic New",sans-serif}
+h1{font-size:1.2rem;letter-spacing:.06em;padding-bottom:10px;border-bottom:2px solid var(--ac)}.dark h1{border-image:linear-gradient(90deg,var(--ac),transparent) 1;text-shadow:0 0 22px #8f78ff99}
+button,select,input{font:inherit;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 13px}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}select{max-width:100%}nav .on{outline:2px solid var(--ac)}p{color:var(--mut);font-size:.85rem}
+#g{columns:4 220px;gap:16px}figure{break-inside:avoid;margin:0 0 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}.dark figure{box-shadow:0 10px 30px #0007,inset 0 1px 0 #ffffff10}
+figure img{display:block;width:100%}.ph{padding:48px 12px;text-align:center;color:var(--mut);font-size:.8rem;background:var(--soft)}
+figcaption{display:flex;gap:8px;justify-content:space-between;align-items:flex-start;padding:10px 12px}.nm{font-weight:700;font-size:.9rem}.mt{color:var(--mut);font-size:.75rem;margin-top:3px}
+.fv{background:none;border:0;padding:0 2px;font-size:1.25rem;color:var(--mut)}.fv.on{color:var(--star)}#more:not([hidden]){display:block;margin:16px auto}
+@media(max-width:560px){#g{columns:2 140px;gap:10px}}</style>
 <h1>STELLA SORA ILLUSTRATION VIEWER</h1>
 <nav><input id="q" type="search" placeholder="キャラ名で検索" autocomplete="off"><select id="ch"></select><select id="kind"><option value="">公式とファンアート</option><option value="1">公式</option><option value="0">ファンアート</option></select>
 <select id="sort"><option value="new">新しい順</option><option value="old">古い順</option><option value="pop">人気順</option><option value="rnd">ランダム</option></select>
 <button id="fav">お気に入り</button><button id="dk">ダークモード</button></nav><p id="st">読み込み中</p><div id="g"></div><button id="more">もっと見る</button>
 <script>
 const $=i=>document.getElementById(i),el=(t,p={})=>Object.assign(document.createElement(t),p);
-let D,ch='',onlyFav=false,n=60,list=[],favs=new Set();try{favs=new Set(JSON.parse(localStorage.fav||'[]'));if(localStorage.dark)document.documentElement.className='dark'}catch{}
+let D,ch='',onlyFav=false,n=60,list=[],favs=new Set();try{favs=new Set(JSON.parse(localStorage.fav||'[]'));if(localStorage.dark==='1'||(localStorage.dark===undefined&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.className='dark'}catch{}
 function draw(){list=D.posts.filter(p=>(!ch||(ch==='?'?!p.chars.length:p.chars.includes(ch)))&&(!$('kind').value||+p.official==$('kind').value)&&(!onlyFav||favs.has(p.url)));
 const s=$('sort').value;if(s==='rnd')list.map(p=>(p.r=Math.random()));list.sort((a,b)=>s==='rnd'?a.r-b.r:s==='pop'?b.score-a.score:(s==='old'?1:-1)*(new Date(a.date)-new Date(b.date)));n=60;show()}
-function show(){$('g').replaceChildren(...list.slice(0,n).map(p=>{const f=el('figure'),a=el('a',{href:p.url,target:'_blank',rel:'noopener'}),c=el('figcaption'),b=el('button',{textContent:favs.has(p.url)?'♥':'♡',ariaLabel:'お気に入り'});
-a.append(el('img',{src:p.img,loading:'lazy',referrerPolicy:'no-referrer',alt:p.chars.join(' ')||'イラスト'}));
-b.onclick=()=>{favs.has(p.url)?favs.delete(p.url):favs.add(p.url);b.textContent=favs.has(p.url)?'♥':'♡';try{localStorage.fav=JSON.stringify([...favs])}catch{}};
-c.append(el('span',{textContent:`${p.chars.map(x=>D.chars[x]||x).join('、')||'キャラクター未判定'} / ${p.author} / ${new Date(p.date).toLocaleDateString('ja')} / ${p.src}`}),b);f.append(a,c);return f}));
+function lab(k){return D.chars[k]||k}
+const px=u=>'https://wsrv.nl/?w=700&output=webp&url='+encodeURIComponent(u);
+function show(){$('g').replaceChildren(...list.slice(0,n).map(p=>{const f=el('figure'),a=el('a',{href:p.url,target:'_blank',rel:'noopener'}),c=el('figcaption'),t=el('div'),on=favs.has(p.url),b=el('button',{className:'fv'+(on?' on':''),textContent:on?'♥':'♡',ariaLabel:'お気に入り'}),
+i=el('img',{src:p.img,loading:'lazy',referrerPolicy:'no-referrer',alt:p.chars.map(lab).join(' ')||'イラスト'});
+i.onerror=()=>{if(i.dataset.t)i.replaceWith(el('div',{className:'ph',textContent:'画像を表示できません。クリックで元の投稿へ'}));else{i.dataset.t=1;i.src=px(p.img)}};a.append(i);
+b.onclick=()=>{favs.has(p.url)?favs.delete(p.url):favs.add(p.url);const o=favs.has(p.url);b.textContent=o?'♥':'♡';b.classList.toggle('on',o);try{localStorage.fav=JSON.stringify([...favs])}catch{}};
+t.append(el('div',{className:'nm',textContent:p.chars.map(lab).join('、')||'キャラクター未判定'}),el('div',{className:'mt',textContent:`${p.author}　${new Date(p.date).toLocaleDateString('ja')}　${p.src}`}));c.append(t,b);f.append(a,c);return f}));
 $('st').textContent=list.length?`${list.length}件（更新 ${new Date(D.updated).toLocaleString('ja')}）`:'該当するイラストはまだありません';$('more').hidden=n>=list.length}
 function opts(){if(!D)return;const q=$('q').value.trim().toLowerCase(),c={};D.posts.forEach(p=>p.chars.forEach(k=>c[k]=(c[k]||0)+1));
-const m=Object.entries(D.chars).map(([k,v])=>[k,v?`${v}（${k}）`:k]).filter(([,l])=>l.toLowerCase().includes(q)).sort((a,b)=>a[1].localeCompare(b[1],'ja')).map(([k,l])=>[k,`${l}　${c[k]||0}件`]);
+const m=Object.entries(D.chars).map(([k,v])=>[k,v||k]).filter(([k,l])=>(l+' '+k).toLowerCase().includes(q)).sort((a,b)=>a[1].localeCompare(b[1],'ja')).map(([k,l])=>[k,`${l}　${c[k]||0}件`]);
 $('ch').replaceChildren(...[['',q?`${m.length}キャラ該当`:'すべてのキャラクター'],...m,['?','キャラクター未判定']].map(([k,l])=>el('option',{value:k,textContent:l})));
 ch=q?(m.length?m[0][0]:'\0'):ch;if(ch!=='\0')$('ch').value=ch;draw()}
 fetch('data/posts.json').then(r=>r.json()).then(d=>{D=d;opts()}).catch(()=>$('st').textContent='データがありません。collect.py を実行してください');
 $('q').oninput=opts;$('ch').onchange=()=>{ch=$('ch').value;draw()};$('kind').onchange=$('sort').onchange=draw;$('fav').onclick=()=>{onlyFav=!onlyFav;$('fav').classList.toggle('on');draw()};$('more').onclick=()=>{n+=60;show()};
-$('dk').onclick=()=>{const d=document.documentElement.classList.toggle('dark');try{localStorage.dark=d?'1':''}catch{}};
+$('dk').onclick=()=>{const d=document.documentElement.classList.toggle('dark');try{localStorage.dark=d?'1':'0'}catch{}};
 </script></html>
