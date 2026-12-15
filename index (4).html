@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17132d">
+<title>STELLA SORA ILLUSTRATION VIEWER</title>
+<style>
+:root{color-scheme:light;--bg:#f8f7fc;--surface:#fff;--surface2:#f0edf8;--text:#29243a;--muted:#777187;--line:#e7e1f1;--accent:#8b72cb;--accent2:#b7a4ee;--shadow:0 8px 28px #34245b12;--heart:#d66c9c}
+:root.dark{color-scheme:dark;--bg:#100e20;--surface:#19162e;--surface2:#211d3b;--text:#f1edff;--muted:#aaa2c5;--line:#393252;--accent:#bba5ff;--accent2:#e0d4ff;--shadow:0 12px 32px #0005;--heart:#f0a0c4}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--text);font-family:system-ui,-apple-system,"Yu Gothic UI","Meiryo",sans-serif;background:radial-gradient(ellipse at 85% 0%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 34%),var(--bg)}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .3s;background-image:radial-gradient(1px 1px at 8% 13%,#fff 98%,transparent),radial-gradient(1px 1px at 27% 42%,#d9ccff 98%,transparent),radial-gradient(1.5px 1.5px at 62% 17%,#fff 98%,transparent),radial-gradient(1px 1px at 83% 61%,#e5d7ff 98%,transparent),radial-gradient(1px 1px at 44% 82%,#fff 98%,transparent);background-size:290px 240px}
+.dark body:before{opacity:.65}
+main{width:min(1440px,100%);margin:auto;padding:30px clamp(14px,3vw,38px) 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:5px 0 22px;border-bottom:1px solid var(--line)}
+.brand{min-width:0}
+.brand small{display:block;color:var(--accent);font-weight:700;letter-spacing:.22em;font-size:.68rem;margin-bottom:6px}
+h1{font-size:clamp(1.1rem,2.5vw,1.55rem);letter-spacing:.04em;margin:0;font-weight:800}
+.header-actions{display:flex;gap:8px;flex-shrink:0}
+button,input,select{font:inherit}
+button,select{cursor:pointer}
+.control{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;padding:10px 13px;min-height:43px}
+button:hover,select:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
+.icon-button{width:44px;padding:0;font-size:1.05rem}
+.intro{color:var(--muted);font-size:.88rem;margin:17px 0 22px}
+.toolbar{display:grid;grid-template-columns:minmax(190px,1.5fr) minmax(190px,1fr) repeat(2,minmax(145px,.8fr)) auto;gap:10px;align-items:end;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:.75rem;color:var(--muted);font-weight:700}
+.field input,.field select{width:100%;min-width:0}
+input.control{cursor:text}
+.toolbar .action{height:43px;white-space:nowrap}
+.toolbar .active{background:var(--surface2);border-color:var(--accent);color:var(--accent)}
+.status{display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--muted);font-size:.82rem;margin:20px 2px 14px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.card{min-width:0;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);transition:transform .18s,border-color .18s}
+.card:hover{transform:translateY(-3px);border-color:var(--accent2)}
+.art-link{display:flex;align-items:center;justify-content:center;min-height:160px;background:var(--surface2);text-decoration:none;overflow:hidden}
+.art{display:block;width:100%;height:auto;max-height:440px;object-fit:contain}
+.placeholder{width:100%;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;color:var(--muted);font-size:.82rem}
+.placeholder strong{font-size:1.7rem;color:var(--accent);font-weight:500}
+.card-info{display:flex;justify-content:space-between;gap:10px;padding:12px 13px 13px}
+.card-info-main{min-width:0}
+.character{font-size:.88rem;font-weight:750;overflow-wrap:anywhere}
+.meta{font-size:.73rem;color:var(--muted);margin-top:5px;line-height:1.55;overflow-wrap:anywhere}
+.favorite{border:0;background:transparent;color:var(--muted);font-size:1.4rem;padding:0 2px;align-self:flex-start;line-height:1.2;min-width:30px}
+.favorite.on{color:var(--heart)}
+.empty{grid-column:1/-1;text-align:center;padding:60px 20px;border:1px dashed var(--line);border-radius:18px;color:var(--muted)}
+#more{display:block;margin:24px auto 0;min-width:170px}
+#more[hidden]{display:none}
+footer{margin-top:35px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:.72rem;text-align:center}
+@media(max-width:1000px){.toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){main{padding-top:18px}.toolbar{grid-template-columns:1fr 1fr;padding:12px}.field.search{grid-column:1/-1}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.card-info{padding:10px}.art-link{min-height:125px}.art{max-height:340px}.status{align-items:flex-start;flex-direction:column}}
+@media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.header-actions .control{min-width:40px}.brand small{font-size:.58rem}h1{font-size:1rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><small>FAN ART GALLERY</small><h1>STELLA SORA ILLUSTRATION VIEWER</h1></div>
+  <div class="header-actions"><button class="control icon-button" id="theme" type="button" aria-label="テーマ切り替え" title="テーマ切り替え">☾</button></div>
+</header>
+<p class="intro">ステラソラのイラストをキャラクター別に閲覧できます。</p>
+<section class="toolbar" aria-label="イラスト検索と表示設定">
+  <div class="field search"><label for="q">キャラクター名を検索</label><input class="control" id="q" type="search" placeholder="日本語名を入力して候補を絞り込む" autocomplete="off"></div>
+  <div class="field"><label for="ch">キャラクター</label><select class="control" id="ch"><option value="">すべてのキャラクター</option></select></div>
+  <div class="field"><label for="kind">投稿の種類</label><select class="control" id="kind"><option value="">公式・ファンアート</option><option value="1">公式</option><option value="0">ファンアート</option></select></div>
+  <div class="field"><label for="sort">並び順</label><select class="control" id="sort"><option value="new">新しい順</option><option value="old">古い順</option><option value="pop">人気順</option><option value="rnd">ランダム</option></select></div>
+  <button class="control action" id="fav" type="button" aria-pressed="false">♡ お気に入り</button>
+</section>
+<div class="status"><span id="count" aria-live="polite">読み込み中…</span><span id="updated"></span></div>
+<section class="grid" id="gallery" aria-label="イラスト一覧"></section>
+<button class="control" id="more" type="button" hidden>もっと見る</button>
+<footer>投稿作品の権利は各投稿者に帰属します。画像をクリックすると投稿元を開きます。</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const state={data:null,character:'',favoritesOnly:false,shown:48,items:[],favorites:new Set(),theme:'light'};
+try{
+  state.favorites=new Set(JSON.parse(localStorage.getItem('stella-favorites')||'[]'));
+  const saved=localStorage.getItem('stella-theme');
+  state.theme=saved||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+}catch{}
+function setTheme(){
+  document.documentElement.classList.toggle('dark',state.theme==='dark');
+  $('theme').textContent=state.theme==='dark'?'☀':'☾';
+  $('theme').title=state.theme==='dark'?'ライトモードに切り替え':'ダークモードに切り替え';
+}
+function characterLabels(){
+  const chars=state.data?.chars||{};
+  const entries=Object.entries(chars).sort((a,b)=>{
+    const an=(a[1]||'').trim(),bn=(b[1]||'').trim();
+    if(an&&bn)return an.localeCompare(bn,'ja');
+    if(an)return -1;if(bn)return 1;
+    return a[0].localeCompare(b[0]);
+  });
+  let unknown=0;
+  return entries.map(([key,name])=>({key,label:(name||'').trim()||`名称未確認キャラクター ${++unknown}`}));
+}
+function updateCharacterOptions(){
+  if(!state.data)return;
+  const query=$('q').value.trim().toLocaleLowerCase('ja');
+  const all=characterLabels();
+  const filtered=all.filter(x=>x.label.toLocaleLowerCase('ja').includes(query));
+  const options=[new Option('すべてのキャラクター','')];
+  for(const item of filtered)options.push(new Option(item.label+'　'+countFor(item.key)+'件',item.key));
+  if(!filtered.length&&query)options.push(new Option('一致するキャラクターがありません','__none__'));
+  options.push(new Option('キャラクター未判定','?'));
+  $('ch').replaceChildren(...options);
+  if(state.character==='?'|| (state.character&&filtered.some(x=>x.key===state.character)))$('ch').value=state.character;
+  else{state.character='';$('ch').value='';}
+  renderGallery();
+}
+function countFor(key){return state.data.posts.reduce((n,p)=>n+(Array.isArray(p.chars)&&p.chars.includes(key)?1:0),0)}
+function safeDate(value){const d=new Date(value);return Number.isNaN(d.getTime())?'日付不明':d.toLocaleDateString('ja-JP')}
+function sortItems(items){
+  const mode=$('sort').value;
+  if(mode==='rnd')return items.map(x=>({x,r:Math.random()})).sort((a,b)=>a.r-b.r).map(v=>v.x);
+  return items.sort((a,b)=>{
+    if(mode==='pop')return (Number(b.score)||0)-(Number(a.score)||0);
+    const diff=new Date(a.date)-new Date(b.date);
+    return mode==='old'?diff:-diff;
+  });
+}
+function refreshItems(){
+  const posts=Array.isArray(state.data?.posts)?state.data.posts:[];
+  state.items=sortItems(posts.filter(p=>{
+    const chars=Array.isArray(p.chars)?p.chars:[];
+    const characterOK=!state.character||(state.character==='?'?!chars.length:chars.includes(state.character));
+    const kind=$('kind').value;
+    const kindOK=kind===''||String(Number(Boolean(p.official)))===kind;
+    const favOK=!state.favoritesOnly||state.favorites.has(p.url);
+    return characterOK&&kindOK&&favOK;
+  }));
+  state.shown=48;
+  renderGallery();
+}
+function imageCandidates(post){
+  const list=Array.isArray(post.imgs)?post.imgs:[];
+  if(post.img)list.unshift(post.img);
+  return [...new Set(list.filter(x=>typeof x==='string'&&/^https?:\/\//i.test(x)))];
+}
+function proxyCandidates(url){
+  return [
+    'https://wsrv.nl/?url='+encodeURIComponent(url),
+    'https://images.weserv.nl/?url='+encodeURIComponent(url)
+  ];
+}
+function makeCard(post){
+  const card=document.createElement('article');card.className='card';
+  const link=document.createElement('a');link.className='art-link';link.href=post.url||'#';link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label','元の投稿を開く');
+  const candidates=imageCandidates(post);
+  const attempts=candidates.length?[...candidates,...proxyCandidates(candidates[0])]:[];
+  const img=document.createElement('img');img.className='art';img.loading='lazy';img.decoding='async';img.alt=(post.chars||[]).map(k=>state.data.chars[k]||'').filter(Boolean).join('、')||'ステラソラのイラスト';
+  let attempt=0;
+  if(attempts.length){
+    img.src=attempts[attempt++];
+    img.onerror=()=>{
+      if(attempt<attempts.length){img.src=attempts[attempt++];return;}
+      const ph=document.createElement('div');ph.className='placeholder';ph.innerHTML='<strong>✧</strong><span>画像を読み込めませんでした</span><small>投稿元で画像を確認できます</small>';img.replaceWith(ph);
+    };
+    link.append(img);
+  }else{
+    const ph=document.createElement('div');ph.className='placeholder';ph.innerHTML='<strong>✧</strong><span>画像URLがありません</span><small>投稿元で確認できます</small>';link.append(ph);
+  }
+  const info=document.createElement('div');info.className='card-info';
+  const main=document.createElement('div');main.className='card-info-main';
+  const name=document.createElement('div');name.className='character';
+  const names=(post.chars||[]).map(k=>state.data.chars[k]).filter(x=>typeof x==='string'&&x.trim());
+  name.textContent=names.length?names.join('、'):'キャラクター未判定';
+  const meta=document.createElement('div');meta.className='meta';meta.textContent=`${post.author||'投稿者不明'} · ${safeDate(post.date)} · ${post.src||'投稿元不明'}`;
+  main.append(name,meta);
+  const fav=document.createElement('button');fav.type='button';fav.className='favorite'+(state.favorites.has(post.url)?' on':'');fav.textContent=state.favorites.has(post.url)?'♥':'♡';fav.setAttribute('aria-label','お気に入りに登録');fav.setAttribute('aria-pressed',String(state.favorites.has(post.url)));
+  fav.addEventListener('click',()=>{
+    if(state.favorites.has(post.url))state.favorites.delete(post.url);else state.favorites.add(post.url);
+    try{localStorage.setItem('stella-favorites',JSON.stringify([...state.favorites]));}catch{}
+    refreshItems();
+  });
+  info.append(main,fav);card.append(link,info);return card;
+}
+function renderGallery(){
+  const gallery=$('gallery');gallery.replaceChildren();
+  const visible=state.items.slice(0,state.shown);
+  if(!visible.length){const empty=document.createElement('div');empty.className='empty';empty.textContent=state.data?.posts?.length?'条件に一致するイラストはありません。':'まだ投稿データがありません。';gallery.append(empty);}
+  else gallery.append(...visible.map(makeCard));
+  $('count').textContent=`${state.items.length.toLocaleString('ja-JP')} 件のイラスト`;
+  $('updated').textContent=state.data?.updated?`最終更新：${new Date(state.data.updated).toLocaleString('ja-JP')}`:'';
+  $('more').hidden=state.shown>=state.items.length;
+}
+$('q').addEventListener('input',updateCharacterOptions);
+$('ch').addEventListener('change',()=>{state.character=$('ch').value==='__none__'?'':$('ch').value;refreshItems();});
+$('kind').addEventListener('change',refreshItems);
+$('sort').addEventListener('change',refreshItems);
+$('fav').addEventListener('click',()=>{state.favoritesOnly=!state.favoritesOnly;$('fav').classList.toggle('active',state.favoritesOnly);$('fav').setAttribute('aria-pressed',String(state.favoritesOnly));$('fav').textContent=state.favoritesOnly?'♥ お気に入り表示中':'♡ お気に入り';refreshItems();});
+$('more').addEventListener('click',()=>{state.shown+=48;renderGallery();});
+$('theme').addEventListener('click',()=>{state.theme=state.theme==='dark'?'light':'dark';setTheme();try{localStorage.setItem('stella-theme',state.theme);}catch{}});
+setTheme();
+fetch('data/posts.json?updated='+Date.now(),{cache:'no-store'})
+  .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+  .then(data=>{state.data=data;updateCharacterOptions();})
+  .catch(err=>{$('count').textContent='投稿データを読み込めませんでした';$('updated').textContent='GitHub Actions の実行結果と data/posts.json を確認してください。';console.error(err);});
+</script>
+</body>
+</html>
