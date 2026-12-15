@@ -1,7 +1,80 @@
-# 公開手順
-1. GitHubで公開リポジトリを作り、中身をすべてアップロード（.githubフォルダも）
-2. Settings → Pages → Source を「GitHub Actions」に
-3. （Blueskyを使う場合）Settings → Secrets → Actions に BSKY_HANDLE と BSKY_APP_PASSWORD（アプリパスワード）を登録
-4. Actions → update → Run workflow。以後3時間ごとに自動更新
+# STELLA SORA ILLUSTRATION VIEWER
 
-手元で試す: `python collect.py && python -m http.server` → http://localhost:8000
+ステラソラのイラストを自動収集して閲覧する静的サイト(GitHub Pages + GitHub Actions)。
+
+```
+index.html                      閲覧画面(検索欄+ドロップダウン / 画像表示 / 拡大 / お気に入り / ダークモード)
+collect.py                      収集・分類・重複統合・画像到達確認
+data/characters.json            キャラクター台帳(日本語名=表示用、en=内部の検索用)  ← 手で編集してよい
+data/characters_discovered.json 自動検出した未登録キャラ(Actionsが更新)
+data/posts.db / posts.json      収集結果(Actionsが更新)
+.github/workflows/update.yml    3時間ごとの自動実行
+tests/                          自動テスト(collect.py のロジック / 実ブラウザでの画面テスト)
+```
+
+## 導入手順
+
+1. このフォルダの中身を `stella-viewer` リポジトリへ上書きアップロードする。
+   **既存の `data/posts.db` と `data/posts.json` は消さない**(旧データは自動で新形式に変換されます)。
+   `.github/workflows/update.yml` は既存のものと置き換わります(元のファイルは未確認のため、差分がある場合は見比べてください)。
+2. Settings → Pages で公開元を `main` ブランチ(root)にする(既に設定済みなら不要)。
+3. Actions タブ → `update-gallery` → **Run workflow** を一度手動実行する。完了後に `data/posts.json` が新形式になり、サイトが表示されます。
+4. (任意)Settings → Secrets and variables → Actions に以下を登録すると情報源が増えます。
+   | 名前 | 用途 |
+   |---|---|
+   | `BSKY_HANDLE` / `BSKY_APP_PASSWORD` | Blueskyにログインして検索(公開APIが検索を拒否する場合に必要)。アプリパスワードを使い、本体のパスワードは使わない |
+   | `GELBOORU_API_KEY` / `GELBOORU_USER_ID` | Gelbooru(キーが無いと自動でスキップ) |
+   | Variables: `OFFICIAL_BSKY_HANDLES` | 公式Blueskyアカウントのハンドル(カンマ区切り)。投稿が「公式」扱いになる |
+
+## 仕組み
+
+- **収集**: Danbooru(認証不要・`stella_sora rating:g`)、Bluesky(検索語+キャラ名ごとの検索)、Gelbooru(キーがある場合)。1つの情報源が失敗しても他は続行し、全て失敗した時だけActionsが失敗扱いになります。
+- **保存**: SQLiteに「生の取得結果」を保存。キャラ分類と重複統合は毎回 `characters.json` から再計算するため、名前を追加すると過去分にも反映されます。
+- **分類の優先順位**: ①投稿タグ(`xxx_(stella_sora)`) 信頼度1.0 → ②本文中の日本語名 0.8 → ③本文中の英語名 0.6 → ④判定不能は「キャラクター未判定」。`ambiguous: true` のキャラ(ホタル=Firefly など一般名詞/他作品と衝突しやすいもの)は英語名の本文一致を使わず、日本語一致も0.6に下げます。
+- **新キャラ対応**: Danbooruのキャラタグ一覧を毎回走査し、未登録のタグは「名称未確認」として登録されます。DanbooruのWikiに日本語別名があれば仮の日本語名として反映(コミュニティ編集のため `ja_source` に明記)。確認できたら `characters.json` に追加してください。
+- **重複統合**: Danbooru等の `source` がBluesky/X/pixivの投稿URLを指している場合に同一作品として1枚へ統合し、画像URLは予備候補として束ねます(片方の配信元が落ちても表示できる)。
+- **削除済み投稿**: Blueskyは既存投稿を再確認し、削除・非公開・不適切ラベルのものを除外します。
+
+## 画像が表示されなかった原因と修正
+
+旧コードから**確認できた/推定される**原因:
+
+| 原因 | 確認状況 | 修正 |
+|---|---|---|
+| 外部サイト(Danbooru等)の画像を既定のReferer付きで直リンクしていた。Referer条件のある配信元では拒否される | **推定**(この環境からDanbooruに接続できず実測不可) | `<img>` と `<meta>` で `referrer: no-referrer` を指定。テストでは「Refererが付くと403」の模擬サーバーの画像が表示できることを確認 |
+| フォールバックが `wsrv.nl` と `images.weserv.nl`(同一サービス)だけで、落ちると全滅 | コードから確認 | 候補を「一覧用→拡大用→他の投稿元の画像→中継」の順に段階的に試行。重複統合で別サービスの画像も予備になる |
+| 失敗しても原因が分からない | コードから確認 | 失敗カードに「何通り試行/どのホスト/収集時のHTTP状態」を表示、再試行ボタン、フッターに成功/失敗数、`console.warn` に詳細 |
+| 一覧用と拡大用のURLが区別されていない | コードから確認 | `th`(一覧用)と `fu`(拡大用)に分離 |
+| `imageCandidates()` が配列を直接 `unshift` して候補が増殖 | コードから確認 | 作り直し |
+| 旧SEEDの解析バグ(`Cosette Donna:トーナ` のような複数語が分割され、偽キャラが大量に発生) | コードから確認 | 台帳をJSON化。偽キャラは登録しない |
+| 収集側で画像URLの有効性を一度も確認していない | コードから確認 | 新規URLにHTTP確認を行い、失敗したURLを後ろに回す(1回120件まで。サーバー側確認でありブラウザ条件の完全再現ではない) |
+
+## 無料枠・制限(私の知識に基づく。導入前に各公式ページで最新を確認してください。本環境では再確認できていません)
+
+- GitHub Pages / Actions: パブリックリポジトリなら通常無料。プライベートは月間実行時間に上限あり。Pagesはサイト容量・月間転送量に目安の上限あり。
+- `posts.db` を毎回コミットするため、長期的にはリポジトリが肥大化します。数ヶ月で気になったら、DBをActionsキャッシュ/Release資産へ移す構成を検討してください。
+- 画像は外部配信元から直接表示しており、このリポジトリでは保存・再配布しません。中継 `wsrv.nl` は**最後の予備**としてのみ使用(無料の第三者サービスで可用性の保証はありません)。
+
+## 採用しなかった情報源(理由)
+
+| 情報源 | 判断 |
+|---|---|
+| pixiv | 公式の公開検索APIを確認できず、非公式APIは規約上の懸念があるため未採用 |
+| X | 無料枠で投稿検索を継続運用できるか確認できていないため未採用(確認でき次第追加可能) |
+| Reddit | APIの利用条件・審査状況を確認できていないため未採用 |
+| Google / Bing 検索 | 公式検索APIの提供状況・料金を確認できていないため未採用(HTML検索結果のスクレイピングは規約違反のため行わない) |
+
+「未採用」は「使えないと確認した」ではなく「使える/無料と確認できていない」という意味です。
+
+## 実装していないもの
+
+- **画像認識によるキャラ判定**: 未実装です。無料で運用できる、ステラソラ向けの学習済みモデルを確認できていません。現状は ①〜③(タグ・本文)のみ。`conf` に信頼度を保存しているので、後から画像認識の結果を追加できる設計です。
+- 人気順は、情報源が返すスコア(Danbooruのscore / Blueskyのいいね数)を使います。取得できない場合は選択不可になります。
+
+## テスト
+
+```
+python -I -m unittest discover -s tests -p "test_collect.py"   # 収集ロジック(API応答を模した合成データ)
+python tests/browser_test.py                                    # 実ブラウザ(Chrome + Playwright, 合成画像)
+```
+どちらも**合成データ**を使うテストです。本物の投稿・本物の外部画像で表示できることの確認は、GitHub Actions初回実行後にサイト上で行ってください。
