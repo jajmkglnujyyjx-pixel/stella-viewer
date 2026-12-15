@@ -1,6 +1,6 @@
 import json,os,re,sqlite3,time,datetime as dt,urllib.request as U,urllib.parse as P
 # 名前:日本語名（出典: stellasora.miraheze.org / game8.jp。公式一覧との照合は未完了）
-SEED="Allie Amber:コハク Ann Canace Caramel Chaton:シャトン Chitose:チトセ Chixia:チーシア Coronis:クルニス Cosette Donna:トーナ Eleanor Firefly:ホタル Firenze:フィレン Flora Freesia:フリージア Fuyuka:フユカ Gerie Iris Jinglin:ジンリン Kaede Karin:カリン Kasimira Laru:ラール Leafia Minova:ミネルバ Mistique:ミスティ Nanoha:ナノハ Nazuka:ナツカ Nazuna:ナズナ Noya Otoha:オトハ Ridge Shia:シア Shimiao Sparkla:スパクル Teresa:テレサ Tilia:ティリア Willow:ウィロー Wraith:レイス ユンショ ニュクス ダリシア マイナ オーロラ イオリ エリー セイナ ヴェルジュ ヴェルナー ベアトリス ポーシア カナタ ブロッチ グレイ"
+SEED="Allie Amber:コハク Ann Canace Caramel Chaton:シャトン Chitose:チトセ Chixia:チーシア Coronis:クルニス Cosette Donna:トーナ Eleanor Firefly:ホタル Firenze:フィレン Flora Freesia:フリージア Fuyuka:フユカ Gerie Iris Jinglin:ジンリン Kaede:カエデ Karin:カリン Kasimira Laru:ラール Leafia Minova:ミネルバ Mistique:ミスティ Nanoha:ナノハ Nazuka:ナツカ Nazuna:ナズナ Noya Otoha:オトハ Ridge Shia:シア Shimiao Sparkla:スパクル Teresa:テレサ Tilia:ティリア Willow:ウィロー Wraith:レイス ユンショ ニュクス ダリシア マイナ オーロラ イオリ エリー セイナ ヴェルジュ ヴェルナー ベアトリス ポーシア カナタ ブロッチ グレイ"
 chars={n:j for n,_,j in (x.partition(':') for x in SEED.split())}
 UA={'User-Agent':'StellaSoraViewer/1.0 (fan gallery)'}
 def get(url,head={},body=None):
