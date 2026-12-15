@@ -1,14 +1,14 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>STELLA SORA ILLUSTRATION VIEWER</title>
 <style>:root{--bg:#fff;--fg:#27232f;--ac:#8d78c9;--soft:#f2eefb}.dark{--bg:#17151d;--fg:#eeeaf6;--soft:#282334}
 body{margin:0 auto;max-width:1200px;padding:16px;background:var(--bg);color:var(--fg);font-family:"Zen Kaku Gothic New",sans-serif}
-h1{font-size:1.2rem;border-bottom:3px solid var(--ac);padding-bottom:8px}button,select{font:inherit;color:inherit;background:var(--soft);border:0;border-radius:8px;padding:8px 12px}
-nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}#cs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;max-height:40vh;overflow:auto}
-#cs button{padding:6px;font-size:.75rem}#cs img,#cs i{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;background:var(--bg);font:2rem/2.4 serif}
-.on{outline:2px solid var(--ac)}#g{columns:4 220px;gap:14px}figure{break-inside:avoid;margin:0 0 14px}figure img{width:100%;border-radius:10px}figcaption{font-size:.8rem;display:flex;gap:8px;justify-content:space-between}</style>
+h1{font-size:1.2rem;border-bottom:3px solid var(--ac);padding-bottom:8px}button,select,input{font:inherit;color:inherit;background:var(--soft);border:0;border-radius:8px;padding:8px 12px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+
+.on{outline:2px solid var(--ac)}#g{columns:4 220px;gap:14px}figure{break-inside:avoid;margin:0 0 14px}figure img{width:100%;border-radius:10px}figcaption{font-size:.8rem;display:flex;gap:8px;justify-content:space-between}option{background:var(--bg);color:var(--fg)}select{max-width:100%}</style>
 <h1>STELLA SORA ILLUSTRATION VIEWER</h1>
-<nav><select id="kind"><option value="">公式とファンアート</option><option value="1">公式</option><option value="0">ファンアート</option></select>
+<nav><input id="q" type="search" placeholder="キャラ名で検索" autocomplete="off"><select id="ch"></select><select id="kind"><option value="">公式とファンアート</option><option value="1">公式</option><option value="0">ファンアート</option></select>
 <select id="sort"><option value="new">新しい順</option><option value="old">古い順</option><option value="pop">人気順</option><option value="rnd">ランダム</option></select>
-<button id="fav">お気に入り</button><button id="dk">ダークモード</button></nav><div id="cs"></div><p id="st">読み込み中</p><div id="g"></div><button id="more">もっと見る</button>
+<button id="fav">お気に入り</button><button id="dk">ダークモード</button></nav><p id="st">読み込み中</p><div id="g"></div><button id="more">もっと見る</button>
 <script>
 const $=i=>document.getElementById(i),el=(t,p={})=>Object.assign(document.createElement(t),p);
 let D,ch='',onlyFav=false,n=60,list=[],favs=new Set();try{favs=new Set(JSON.parse(localStorage.fav||'[]'));if(localStorage.dark)document.documentElement.className='dark'}catch{}
@@ -19,9 +19,11 @@ a.append(el('img',{src:p.img,loading:'lazy',referrerPolicy:'no-referrer',alt:p.c
 b.onclick=()=>{favs.has(p.url)?favs.delete(p.url):favs.add(p.url);b.textContent=favs.has(p.url)?'♥':'♡';try{localStorage.fav=JSON.stringify([...favs])}catch{}};
 c.append(el('span',{textContent:`${p.chars.map(x=>D.chars[x]||x).join('、')||'キャラクター未判定'} / ${p.author} / ${new Date(p.date).toLocaleDateString('ja')} / ${p.src}`}),b);f.append(a,c);return f}));
 $('st').textContent=list.length?`${list.length}件（更新 ${new Date(D.updated).toLocaleString('ja')}）`:'該当するイラストはまだありません';$('more').hidden=n>=list.length}
-fetch('data/posts.json').then(r=>r.json()).then(d=>{D=d;[['','すべて'],...Object.entries(d.chars).map(([k,v])=>[k,v||k]),['?','未判定']].forEach(([k,label])=>{
-const b=el('button'),p=d.posts.find(p=>p.chars.length===1&&p.chars[0]===k);b.append(p?el('img',{src:p.img,loading:'lazy',alt:'',referrerPolicy:'no-referrer'}):el('i',{textContent:label[0]}),label);
-b.onclick=()=>{ch=k;document.querySelector('.on')?.classList.remove('on');b.classList.add('on');draw()};$('cs').append(b)});draw()}).catch(()=>$('st').textContent='データがありません。collect.py を実行してください');
-$('kind').onchange=$('sort').onchange=draw;$('fav').onclick=()=>{onlyFav=!onlyFav;$('fav').classList.toggle('on');draw()};$('more').onclick=()=>{n+=60;show()};
+function opts(){if(!D)return;const q=$('q').value.trim().toLowerCase(),c={};D.posts.forEach(p=>p.chars.forEach(k=>c[k]=(c[k]||0)+1));
+const m=Object.entries(D.chars).map(([k,v])=>[k,v?`${v}（${k}）`:k]).filter(([,l])=>l.toLowerCase().includes(q)).sort((a,b)=>a[1].localeCompare(b[1],'ja')).map(([k,l])=>[k,`${l}　${c[k]||0}件`]);
+$('ch').replaceChildren(...[['',q?`${m.length}キャラ該当`:'すべてのキャラクター'],...m,['?','キャラクター未判定']].map(([k,l])=>el('option',{value:k,textContent:l})));
+ch=q?(m.length?m[0][0]:'\0'):ch;if(ch!=='\0')$('ch').value=ch;draw()}
+fetch('data/posts.json').then(r=>r.json()).then(d=>{D=d;opts()}).catch(()=>$('st').textContent='データがありません。collect.py を実行してください');
+$('q').oninput=opts;$('ch').onchange=()=>{ch=$('ch').value;draw()};$('kind').onchange=$('sort').onchange=draw;$('fav').onclick=()=>{onlyFav=!onlyFav;$('fav').classList.toggle('on');draw()};$('more').onclick=()=>{n+=60;show()};
 $('dk').onclick=()=>{const d=document.documentElement.classList.toggle('dark');try{localStorage.dark=d?'1':''}catch{}};
 </script></html>
