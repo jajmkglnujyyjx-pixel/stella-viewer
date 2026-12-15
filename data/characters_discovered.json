@@ -1,0 +1,335 @@
+{
+ "alias": {},
+ "pending": {
+  "tag:aeloria": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "aeloria"
+  },
+  "tag:albedo": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "albedo"
+  },
+  "tag:alina": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "alina"
+  },
+  "tag:allie": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "allie"
+  },
+  "tag:angie": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "angie"
+  },
+  "tag:ann": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "ann"
+  },
+  "tag:aobelle": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "aobelle"
+  },
+  "tag:bastelina": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "bastelina"
+  },
+  "tag:beatrixa": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "beatrixa"
+  },
+  "tag:benito": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "benito"
+  },
+  "tag:bernina": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "bernina"
+  },
+  "tag:bloc": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "bloc"
+  },
+  "tag:caterine": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "caterine"
+  },
+  "tag:chibi_tyrant": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "chibi tyrant"
+  },
+  "tag:count_of_the_duloos": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "count of the duloos"
+  },
+  "tag:darcia": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "darcia"
+  },
+  "tag:edda": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "edda"
+  },
+  "tag:elis": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "elis"
+  },
+  "tag:erinis": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "erinis"
+  },
+  "tag:feagin": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "feagin"
+  },
+  "tag:female_tyrant": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "female tyrant"
+  },
+  "tag:gerie": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "gerie"
+  },
+  "tag:greyhorn": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "greyhorn"
+  },
+  "tag:grotesque_dancer": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "grotesque dancer"
+  },
+  "tag:gunhild": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "gunhild"
+  },
+  "tag:hazana": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "hazana"
+  },
+  "tag:horizon": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "horizon"
+  },
+  "tag:igna": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "igna"
+  },
+  "tag:iori": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "iori"
+  },
+  "tag:iris": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "iris"
+  },
+  "tag:isaki": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "isaki"
+  },
+  "tag:jiyue": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "jiyue"
+  },
+  "tag:kaydoke": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "kaydoke"
+  },
+  "tag:leafia": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "leafia"
+  },
+  "tag:leona": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "leona"
+  },
+  "tag:lilibea": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "lilibea"
+  },
+  "tag:lulu": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "lulu"
+  },
+  "tag:male_tyrant": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "male tyrant"
+  },
+  "tag:matilda": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "matilda"
+  },
+  "tag:meikyo": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "meikyo"
+  },
+  "tag:mikan": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "mikan"
+  },
+  "tag:mina": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "mina"
+  },
+  "tag:myrsha": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "myrsha"
+  },
+  "tag:narida": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "narida"
+  },
+  "tag:neuvira": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "neuvira"
+  },
+  "tag:no._160": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "no. 160"
+  },
+  "tag:noya": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "noya"
+  },
+  "tag:nuz": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "nuz"
+  },
+  "tag:nyx": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "nyx"
+  },
+  "tag:okra": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "okra"
+  },
+  "tag:ophir": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "ophir"
+  },
+  "tag:portia": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "portia"
+  },
+  "tag:pumpka_phantom": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "pumpka phantom"
+  },
+  "tag:ridge": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "ridge"
+  },
+  "tag:rovina": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "rovina"
+  },
+  "tag:ruby": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "ruby"
+  },
+  "tag:sapphire": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "sapphire"
+  },
+  "tag:sherlock": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "sherlock"
+  },
+  "tag:shuo": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "shuo"
+  },
+  "tag:sylphid": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "sylphid"
+  },
+  "tag:treasure_hunter_leader": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "treasure hunter leader"
+  },
+  "tag:tyrant": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "tyrant"
+  },
+  "tag:virigia": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "virigia"
+  },
+  "tag:vivian": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "vivian"
+  },
+  "tag:vollara": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "vollara"
+  },
+  "tag:yunshu": {
+   "ja": null,
+   "ja_source": null,
+   "tag": "yunshu"
+  }
+ }
+}
